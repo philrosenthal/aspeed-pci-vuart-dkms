@@ -51,13 +51,13 @@ driver, and yet nothing drives the serial port. More detail in
 
 | System | Kernel | Status |
 |---|---|---|
-| Proxmox VE 9 | 6.14, 6.17, 7.0 | Driver tested on hardware (7.0) |
+| Proxmox VE 9 | 6.14, 6.17, 7.0, 7.3 | Driver tested on hardware (7.0, 7.3) |
 | Debian 13 (trixie) | 6.12 | Installer tested in a VM |
 | Ubuntu 26.04 LTS | 7.0 | Installer tested in a VM |
 | Ubuntu 24.04 LTS | 6.8, 6.17 (HWE) | Installer tested in a VM (6.8) |
 
 The driver needs kernel 6.8 or newer and DKMS 3.x, which all of the above
-ship. It also builds against the mainline 6.17 and 6.19 kernels. "Tested in
+ship. It also builds against the mainline 6.17, 6.19, 7.3 and 7.4 kernels. "Tested in
 a VM" means the installer builds, signs and loads the module there with the
 distribution's own kernel, but without the BMC hardware; reports from real
 machines are welcome.

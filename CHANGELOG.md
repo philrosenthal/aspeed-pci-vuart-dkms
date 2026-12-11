@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.2 (unreleased)
+
+- Builds on 7.4 and newer, where the 8250 core identifies ports by
+  `struct uart_8250_port *` instead of line numbers (commit d6a0791098be,
+  "serial: 8250: make port operations work on struct uart_8250_port").
+  The driver now uses that interface, as the version proposed upstream will;
+  `dkms/8250_pcilib.h` maps it onto the line-number interface on older
+  kernels.
+
 ## 2.1 (2026-10-10)
 
 First public release.
