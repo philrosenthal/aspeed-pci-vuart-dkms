@@ -58,4 +58,45 @@ static inline int aspeed_dkms_setup_port(struct pci_dev *dev,
 
 #endif
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(7, 4, 0)
+
+#include <linux/err.h>
+
+/*
+ * Before 7.4 the 8250 core identifies a port by its line number: registering
+ * returns it, and unregistering, suspending and resuming take it. Give the
+ * driver the 7.4 interface, which uses the port itself. The core exports
+ * serial8250_get_port() but declares it only in its private 8250.h.
+ */
+struct uart_8250_port *serial8250_get_port(int line);
+
+static inline struct uart_8250_port *
+aspeed_dkms_register_8250_port(const struct uart_8250_port *up)
+{
+	int line = serial8250_register_8250_port(up);
+
+	return line < 0 ? ERR_PTR(line) : serial8250_get_port(line);
+}
+#define serial8250_register_8250_port aspeed_dkms_register_8250_port
+
+static inline void aspeed_dkms_unregister_port(struct uart_8250_port *up)
+{
+	serial8250_unregister_port(up->port.line);
+}
+#define serial8250_unregister_port aspeed_dkms_unregister_port
+
+static inline void aspeed_dkms_suspend_port(struct uart_8250_port *up)
+{
+	serial8250_suspend_port(up->port.line);
+}
+#define serial8250_suspend_port aspeed_dkms_suspend_port
+
+static inline void aspeed_dkms_resume_port(struct uart_8250_port *up)
+{
+	serial8250_resume_port(up->port.line);
+}
+#define serial8250_resume_port aspeed_dkms_resume_port
+
+#endif
+
 #endif
