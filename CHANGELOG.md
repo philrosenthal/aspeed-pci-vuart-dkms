@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.2 (unreleased)
+## 2.2 (2026-12-12)
 
 - Builds on 7.4 and newer, where the 8250 core identifies ports by
   `struct uart_8250_port *` instead of line numbers (commit d6a0791098be,
