@@ -58,12 +58,16 @@ static inline int aspeed_dkms_setup_port(struct pci_dev *dev,
 
 #endif
 
-#if LINUX_VERSION_CODE < KERNEL_VERSION(7, 4, 0)
+#ifndef ASPEED_DKMS_LINE_API
+#error "8250 port API probe was not run"
+#endif
+
+#if ASPEED_DKMS_LINE_API
 
 #include <linux/err.h>
 
 /*
- * Before 7.4 the 8250 core identifies a port by its line number: registering
+ * The legacy 8250 core identifies a port by its line number: registering
  * returns it, and unregistering, suspending and resuming take it. Give the
  * driver the 7.4 interface, which uses the port itself. The core exports
  * serial8250_get_port() but declares it only in its private 8250.h.
