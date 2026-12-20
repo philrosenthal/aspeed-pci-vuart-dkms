@@ -6,9 +6,9 @@ name: Compat
 on:
   push:
     branches: [main]
-    paths: ["dkms/**", ".github/workflows/compat.yml", ".github/workflows/kernel-build.yml"]
+    paths: ["dkms/**", "dev/test-8250-modpost.sh", ".github/workflows/compat.yml", ".github/workflows/kernel-build.yml"]
   pull_request:
-    paths: ["dkms/**", ".github/workflows/compat.yml", ".github/workflows/kernel-build.yml"]
+    paths: ["dkms/**", "dev/test-8250-modpost.sh", ".github/workflows/compat.yml", ".github/workflows/kernel-build.yml"]
   workflow_dispatch:
 
 permissions:

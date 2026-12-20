@@ -20,7 +20,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - run: shellcheck -x install.sh uninstall.sh files/aspeed-sol-status files/aspeed-bmc-kcs-args dev/build-matrix.sh
+      - run: shellcheck -x install.sh uninstall.sh files/aspeed-sol-status files/aspeed-bmc-kcs-args dev/build-matrix.sh dev/test-8250-modpost.sh
+
+  # Cheap, deterministic API-shape regression tests. No kernel checkout or
+  # ASPEED hardware required; real modpost is checked in kernel-build.yml.
+  api-regression:
+    name: 8250 API regression (${{ matrix.cc }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Exercise probe and shim with synthetic headers
+        env:
+          CC: ${{ matrix.cc }}
+        run: python3 dev/test-8250-api.py
 
   # What users get: dkms build against the distribution's own headers.
   dkms:
