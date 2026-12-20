@@ -68,9 +68,18 @@ jobs:
       - name: Build the module
         if: steps.fetch.outputs.skip != 'true'
         run: |
-          make -C linux M="$PWD/dkms" W=1 modules 2>&1 | tee build.log
+          set -o pipefail
+          make -C linux M="$PWD/dkms" W=1 KBUILD_MODPOST_WARN= modules 2>&1 | tee build.log
           test -e dkms/8250_aspeed_pci.ko
           # Any compiler or modpost warning fails the job.
           if grep -iE "warning|error" build.log; then
             exit 1
           fi
+      # Reuse fully built, pinned trees; no warning-mode or modules_prepare
+      # shortcut. Check native imports and exercise real legacy modpost.
+      - name: Check 8250 accessor import (native API)
+        if: steps.fetch.outputs.skip != 'true' && inputs.ref == 'v7.4-rc6'
+        run: dev/test-8250-modpost.sh linux dkms pointer
+      - name: Reject missing 8250 accessor export (legacy API)
+        if: steps.fetch.outputs.skip != 'true' && inputs.ref == 'v6.8'
+        run: dev/test-8250-modpost.sh linux dkms line
