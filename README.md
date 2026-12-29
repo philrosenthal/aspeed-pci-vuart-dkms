@@ -320,7 +320,8 @@ Start with `sudo aspeed-sol-status`. Common cases:
 - **Boot messages show, but there is no login prompt.** Check
   `systemctl status serial-getty@ttyS<N>`.
 - **The port number changed.** It depends on the other serial ports in the
-  machine. Rerun `./install.sh`.
+  machine, so a BIOS change can move it: turning Intel AMT off removes AMT's
+  own serial port, for example. Rerun `./install.sh` and reboot.
 - **Do not unload the module** (`rmmod`, unbinding) while its port is the
   kernel console and no program has it open: current kernels can crash.
   Reboot instead, or keep the login prompt running while reloading.
