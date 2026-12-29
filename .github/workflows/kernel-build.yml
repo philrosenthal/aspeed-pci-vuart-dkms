@@ -68,9 +68,13 @@ jobs:
       - name: Build the module
         if: steps.fetch.outputs.skip != 'true'
         run: |
-          make -C linux M="$PWD/dkms" W=1 modules 2>&1 | tee build.log
+          set -o pipefail
+          make -C linux M="$PWD/dkms" W=1 KBUILD_MODPOST_WARN= modules 2>&1 | tee build.log
           test -e dkms/8250_aspeed_pci.ko
           # Any compiler or modpost warning fails the job.
           if grep -iE "warning|error" build.log; then
             exit 1
           fi
+      - name: Check the serial8250_get_port() import and export
+        if: steps.fetch.outputs.skip != 'true'
+        run: dev/test-8250-modpost.sh linux dkms
