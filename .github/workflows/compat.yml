@@ -1,6 +1,6 @@
 # Build the module against the older releases it supports. These kernels do
-# not change, so this runs only when the driver or its compatibility header
-# does (or by hand, from the Actions tab).
+# not change, so this runs only when the driver, its compatibility header or
+# these checks do (or by hand, from the Actions tab).
 name: Compat
 
 on:
@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: [v6.8, v6.12, v6.17, v6.19, v7.0, v7.3, v7.4-rc6]
+        ref: [v6.8, v6.12, v6.17, v6.19, v7.0, v7.3, v7.4]
     uses: ./.github/workflows/kernel-build.yml
     with:
       ref: ${{ matrix.ref }}
