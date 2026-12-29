@@ -225,6 +225,18 @@ dkms_major=$(dkms --version | sed -n 's/^dkms-\{0,1\}\([0-9]*\).*/\1/p')
 
 # --- driver --------------------------------------------------------------------
 
+# Upgrading removes the module from every kernel, so a kernel whose headers are
+# gone cannot get it back.
+for moddir in /lib/modules/*; do
+	k=${moddir##*/}
+	if [ -d "$moddir/kernel" ] && [ ! -e "$moddir/build/Makefile" ] &&
+	   dkms status "$PKG" -k "$k" 2>/dev/null | grep -q ": installed"; then
+		warn "Kernel $k has the driver but no headers to rebuild it: SOL will not work if you boot it."
+		note "To avoid that, answer no, install the headers for $k and rerun."
+		ask_default_yes "Continue?" || exit 1
+	fi
+done
+
 for old in $(dkms status "$PKG" 2>/dev/null | sed -n "s|^$PKG/\([^,:]*\).*|\1|p" | sort -u); do
 	info "Removing $PKG $old from DKMS"
 	dkms remove "$PKG/$old" --all || true
@@ -451,10 +463,15 @@ if [ "$console" = yes ]; then
 	if [ -e /etc/kernel/cmdline ] && grep -q "configured with: uefi" <<<"$pbt"; then
 		info "Adding $opt to /etc/kernel/cmdline (systemd-boot)"
 		# Take out what an earlier run added (another port or speed), then
-		# add the current options.
+		# add the current options. If the port has moved since, the
+		# number may have been corrected by hand; that is ours too.
 		prev=$(state_get cmdline_proxmox)
 		if [ -n "$prev" ]; then
-			sed -i "1s| $prev\$||; 1s| $prev | |" /etc/kernel/cmdline
+			moved=$prev
+			[[ $prev =~ ttyS[0-9]+ ]] && moved=${prev/${BASH_REMATCH[0]}/$tty}
+			for p in "$prev" "$moved"; do
+				sed -i "1s| $p\$||; 1s| $p | |" /etc/kernel/cmdline
+			done
 			state_set cmdline_proxmox ""
 		fi
 		if grep -qE "(^| )console=${tty}(,| |\$)" /etc/kernel/cmdline; then

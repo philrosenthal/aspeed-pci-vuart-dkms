@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.3 (2026-12-29)
+
+- The build looks at the kernel's headers, not its version, to see which
+  8250 port interface it has, so that it also works on a distribution kernel
+  that has backported or reverted the 7.4 change.
+- `aspeed-sol-status` reports a console left on the old number after the
+  port's `ttyS` number has changed, as it can after a BIOS change (turning
+  Intel AMT off, for example). Rerunning `install.sh` moves the console, also
+  if the kernel command line was corrected by hand.
+- `install.sh` warns before an upgrade removes the module from an installed
+  kernel whose headers are missing.
+
 ## 2.2 (2026-12-12)
 
 - Builds on 7.4 and newer, where the 8250 core identifies ports by

@@ -147,9 +147,14 @@ fi
 
 if [ ${#ttys[@]} -gt 0 ]; then
 	t=${ttys[0]}
+	# The port that install.sh put the console on.
+	want=$(sed -n 's/^getty=//p' /var/lib/aspeed-pci-vuart-dkms/state 2>/dev/null | tail -1)
+	[[ " ${ttys[*]} " == *" $want "* ]] && t=$want
 	opt=$(grep -oE "(^| )console=${t}(,[^ ]*)?( |\$)" /proc/cmdline | tail -1)
 	if [ -n "$opt" ]; then
 		say "$ok" "Kernel console on $t (${opt// /})"
+	elif [ -n "$want" ] && [ "$want" != "$t" ]; then
+		fail "The port has moved from $want to $t (BIOS change?), but the console is still set up on $want: rerun install.sh, then reboot"
 	else
 		say "$warn" "No console=$t on the kernel command line (boot messages not on SOL)"
 	fi
